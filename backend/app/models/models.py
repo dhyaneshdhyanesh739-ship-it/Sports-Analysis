@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, List
 from sqlalchemy import (
     String, Integer, Float, Boolean, DateTime, ForeignKey, Text, JSON
@@ -47,7 +47,7 @@ class Match(Base, TimestampMixin):
     sport: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     team_a_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("teams.id", ondelete="SET NULL"), nullable=True)
     team_b_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("teams.id", ondelete="SET NULL"), nullable=True)
-    match_date: Mapped[Optional[datetime]] = mapped_column(DateTime, default=datetime.utcnow)
+    match_date: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     location: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     status: Mapped[str] = mapped_column(String(50), default="scheduled")  # scheduled, processing, completed, analyzed
 

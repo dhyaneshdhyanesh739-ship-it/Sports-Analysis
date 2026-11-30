@@ -1,4 +1,4 @@
-﻿# AI-Powered Multi-Sport Performance Analytics System
+# AI-Powered Multi-Sport Performance Analytics System
 
 ![SportsIQ Banner](https://img.shields.io/badge/SportsIQ-AI%20Analytics-cyan?style=for-the-badge)
 ![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)

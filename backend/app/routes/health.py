@@ -16,14 +16,16 @@ def healthcheck(db: Session = Depends(get_db)):
         db_status = f"unhealthy: {str(e)}"
 
     # 2. Redis check
-    redis_status = "unconfigured"
+    redis_status = "standalone_queue (optional in local dev)"
     try:
         import redis
         r = redis.from_url(settings.REDIS_URL, socket_timeout=1)
         if r.ping():
             redis_status = "healthy"
-    except Exception as e:
-        redis_status = f"disconnected: {str(e)}"
+    except ImportError:
+        redis_status = "in-memory / task queue (Redis not installed in Python environment)"
+    except Exception:
+        redis_status = "standalone_queue (Redis broker offline - run docker compose for cluster)"
 
     # 3. Hardware inspection
     hardware_info = {

@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, List, Any
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 # ----------------- Auth & User Schemas -----------------
 class UserRegister(BaseModel):
@@ -25,8 +25,7 @@ class UserResponse(BaseModel):
     is_active: bool
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Team Schemas -----------------
 class TeamCreate(BaseModel):
@@ -49,8 +48,7 @@ class TeamResponse(BaseModel):
     logo_url: Optional[str] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Player Schemas -----------------
 class PlayerCreate(BaseModel):
@@ -73,8 +71,7 @@ class PlayerResponse(BaseModel):
     role_position: Optional[str] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Match Schemas -----------------
 class MatchCreate(BaseModel):
@@ -105,8 +102,7 @@ class MatchResponse(BaseModel):
     status: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Video & Job Schemas -----------------
 class VideoResponse(BaseModel):
@@ -122,8 +118,7 @@ class VideoResponse(BaseModel):
     thumbnail_path: Optional[str] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class ProcessingJobResponse(BaseModel):
     id: int
@@ -136,8 +131,7 @@ class ProcessingJobResponse(BaseModel):
     processing_time_seconds: Optional[float] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # ----------------- Analytics & Stats Schemas -----------------
 class PlayerStatisticsResponse(BaseModel):
@@ -151,8 +145,7 @@ class PlayerStatisticsResponse(BaseModel):
     inactive_duration_sec: Optional[float] = None
     is_calibrated: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class MatchAnalyticsResponse(BaseModel):
     match_id: int
@@ -179,5 +172,4 @@ class ReportResponse(BaseModel):
     file_path: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

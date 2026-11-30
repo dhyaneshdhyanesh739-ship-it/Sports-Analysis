@@ -3,7 +3,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.config import settings
 from backend.app.database.base import Base
-from backend.app.database.session import engine
+from backend.app.database.session import engine, SessionLocal
+from backend.app.services.seed_data import seed_database_defaults
 from backend.app.routes import (
     auth,
     teams,
@@ -12,6 +13,7 @@ from backend.app.routes import (
     videos,
     jobs,
     analytics,
+    reports,
     health
 )
 
@@ -19,10 +21,21 @@ from backend.app.routes import (
 async def lifespan(app: FastAPI):
     # Initialize database tables
     Base.metadata.create_all(bind=engine)
+    # Seed default data
+    db = SessionLocal()
+    try:
+        seed_database_defaults(db)
+    finally:
+        db.close()
     yield
 
 # Also create all tables at import time for SQLite and sync runners
 Base.metadata.create_all(bind=engine)
+_db = SessionLocal()
+try:
+    seed_database_defaults(_db)
+finally:
+    _db.close()
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -34,7 +47,7 @@ app = FastAPI(
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows all origins in development
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -49,6 +62,7 @@ app.include_router(matches.router)
 app.include_router(videos.router)
 app.include_router(jobs.router)
 app.include_router(analytics.router)
+app.include_router(reports.router)
 
 @app.get("/")
 def root():

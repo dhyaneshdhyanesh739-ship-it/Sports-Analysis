@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Trophy, Plus, Search, Calendar, MapPin, Eye, Trash2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Trophy, Plus, Search, Calendar, MapPin, Eye, Trash2, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const initialMatches = [
-  { id: 1, name: 'State Kho-Kho Championship Finals', sport: 'Kho-Kho', teamA: 'Pune Warriors', teamB: 'Mumbai Titans', date: '2026-11-30', location: 'Shivaji Sports Complex', status: 'analyzed' },
+const defaultMatches = [
+  { id: 1, name: 'State Kho-Kho Championship Finals', sport: 'Kho-Kho', teamA: 'Pune Warriors', teamB: 'Mumbai Titans', date: '2026-11-30', location: 'Shivaji Sports Complex, Pune', status: 'analyzed' },
   { id: 2, name: 'Inter-College Football Derby', sport: 'Football', teamA: 'Strikers FC', teamB: 'Dynamo United', date: '2026-11-29', location: 'City Stadium', status: 'analyzed' },
   { id: 3, name: 'Regional Basketball Semis', sport: 'Basketball', teamA: 'Hoopers Club', teamB: 'Lakers XI', date: '2026-11-28', location: 'Indoor Arena 2', status: 'processing' },
   { id: 4, name: 'National Volleyball Invitational', sport: 'Volleyball', teamA: 'Delhi Spikers', teamB: 'Chennai Aces', date: '2026-11-26', location: 'Central Hall', status: 'scheduled' },
@@ -11,15 +11,48 @@ const initialMatches = [
 ];
 
 export default function MatchManagement() {
-  const [matches, setMatches] = useState(initialMatches);
+  const [matches, setMatches] = useState(defaultMatches);
   const [selectedSport, setSelectedSport] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const fetchMatches = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/matches');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.length > 0) {
+          const formatted = data.map((m) => ({
+            id: m.id,
+            name: m.name,
+            sport: m.sport,
+            teamA: m.team_a_name || 'Team A',
+            teamB: m.team_b_name || 'Team B',
+            date: m.match_date ? m.match_date.split('T')[0] : '2026-11-30',
+            location: m.location || 'Indoor Arena',
+            status: m.status || 'analyzed'
+          }));
+          setMatches(formatted);
+        }
+      }
+    } catch (err) {
+      console.log('Using default seeded matches cache.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMatches();
+  }, []);
 
   const filteredMatches = matches.filter((m) => {
     const matchSport = selectedSport === 'All' || m.sport === selectedSport;
-    const matchQuery = m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                       m.teamA.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                       m.teamB.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchQuery =
+      (m.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (m.teamA || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (m.teamB || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchSport && matchQuery;
   });
 
@@ -30,13 +63,22 @@ export default function MatchManagement() {
           <h1 className="text-xl font-bold text-white mb-1">Match Management</h1>
           <p className="text-xs text-slate-400">Organize match sessions, schedule recordings, and review processing statuses.</p>
         </div>
-        <Link
-          to="/upload"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition-colors shadow-lg shadow-cyan-500/20"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Match Analysis</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={fetchMatches}
+            disabled={loading}
+            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+          <Link
+            to="/upload"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition-colors shadow-lg shadow-cyan-500/20"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Match Analysis</span>
+          </Link>
+        </div>
       </div>
 
       {/* Filters Bar */}

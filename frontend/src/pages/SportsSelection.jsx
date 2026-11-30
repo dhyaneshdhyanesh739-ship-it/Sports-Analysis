@@ -1,6 +1,7 @@
-import React from 'react';
-import { Layers, Shield, ArrowRight, Activity } from 'lucide-react';
+import React, { useState } from 'react';
+import { Layers, Shield, ArrowRight, Activity, Compass } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import TacticalPitch from '../components/TacticalPitch';
 
 const sportsProfiles = [
   {
@@ -41,6 +42,8 @@ const sportsProfiles = [
 ];
 
 export default function SportsSelection() {
+  const [activePreviewSport, setActivePreviewSport] = useState('Kho-Kho');
+
   return (
     <div className="space-y-6">
       <div>
@@ -50,11 +53,17 @@ export default function SportsSelection() {
         </p>
       </div>
 
+      {/* Sport Profile Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {sportsProfiles.map((sport) => (
           <div
             key={sport.name}
-            className="bg-navy-900/60 border border-slate-800 rounded-xl p-5 flex flex-col justify-between hover:border-slate-700 transition-all shadow-lg"
+            onClick={() => setActivePreviewSport(sport.name)}
+            className={`bg-navy-900/60 border rounded-xl p-5 flex flex-col justify-between cursor-pointer transition-all shadow-lg ${
+              activePreviewSport === sport.name
+                ? 'border-cyan-500/60 ring-1 ring-cyan-500/40'
+                : 'border-slate-800 hover:border-slate-700'
+            }`}
           >
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -76,15 +85,33 @@ export default function SportsSelection() {
               </ul>
             </div>
 
-            <Link
-              to="/upload"
-              className="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors border border-slate-700"
-            >
-              <span>Analyze {sport.name} Match</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActivePreviewSport(sport.name);
+                }}
+                className="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border border-slate-700"
+              >
+                <Compass className="w-3.5 h-3.5" />
+                <span>Preview Board</span>
+              </button>
+              <Link
+                to="/upload"
+                className="py-1.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+              >
+                <span>Upload</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
         ))}
+      </div>
+
+      {/* Interactive 2D Tactical Preview */}
+      <div className="pt-2">
+        <TacticalPitch sport={activePreviewSport} />
       </div>
     </div>
   );

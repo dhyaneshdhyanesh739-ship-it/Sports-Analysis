@@ -72,11 +72,18 @@ export default function Dashboard() {
               Upload & Analyze Match Video
             </Link>
             <Link
-              to="/sports"
+              to="/analysis"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors border border-slate-700"
             >
               <Layers className="w-3.5 h-3.5 text-cyan-400" />
-              Explore Sport Profiles
+              Interactive Match Analysis & 2D Board
+            </Link>
+            <Link
+              to="/live"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors border border-slate-700"
+            >
+              <Activity className="w-3.5 h-3.5 text-emerald-400" />
+              Live Webcam Tracker (Phase 8)
             </Link>
           </div>
         </div>
